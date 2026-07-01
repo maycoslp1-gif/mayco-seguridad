@@ -1,0 +1,9 @@
+node_modules/
+.next/
+local.db
+local.db-*
+*.log
+.env*.local
+.DS_Store
+public/uploads/*
+!public/uploads/.gitkeep
