@@ -3,19 +3,28 @@
 import { useState, useTransition } from "react";
 import { crearEmpleado } from "@/lib/actions/admin";
 
-export default function NuevoEmpleadoForm() {
+type Grupo = { id: string; name: string };
+
+export default function NuevoEmpleadoForm({ grupos }: { grupos: Grupo[] }) {
   const [open, setOpen] = useState(false);
   const [isPending, startTransition] = useTransition();
   const [error, setError] = useState("");
-  const [form, setForm] = useState({ name: "", email: "", password: "", area: "", puesto: "" });
+  const [form, setForm] = useState({
+    name: "",
+    email: "",
+    password: "",
+    area: "",
+    puesto: "",
+    groupId: "",
+  });
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
     startTransition(async () => {
       try {
-        await crearEmpleado(form);
-        setForm({ name: "", email: "", password: "", area: "", puesto: "" });
+        await crearEmpleado({ ...form, groupId: form.groupId || null });
+        setForm({ name: "", email: "", password: "", area: "", puesto: "", groupId: "" });
         setOpen(false);
       } catch {
         setError("No se pudo crear el empleado. Verifica que el correo no esté repetido.");
@@ -77,6 +86,24 @@ export default function NuevoEmpleadoForm() {
             onChange={(e) => setForm({ ...form, puesto: e.target.value })}
             className="w-full rounded-md border border-[var(--line)] px-3 py-2 text-sm"
           />
+        </div>
+
+        <div>
+          <label className="block text-xs font-medium text-[var(--muted)] mb-1">
+            Grupo (opcional)
+          </label>
+          <select
+            value={form.groupId}
+            onChange={(e) => setForm({ ...form, groupId: e.target.value })}
+            className="w-full rounded-md border border-[var(--line)] px-3 py-2 text-sm bg-white"
+          >
+            <option value="">Sin grupo</option>
+            {grupos.map((g) => (
+              <option key={g.id} value={g.id}>
+                {g.name}
+              </option>
+            ))}
+          </select>
         </div>
 
         {error && <p className="text-xs text-[var(--danger)]">{error}</p>}

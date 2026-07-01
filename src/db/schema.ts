@@ -6,6 +6,14 @@ import {
 } from "drizzle-orm/sqlite-core";
 import { relations, sql } from "drizzle-orm";
 
+// ---------- Grupos de empleados ----------
+export const groups = sqliteTable("groups", {
+  id: text("id").primaryKey().$defaultFn(() => crypto.randomUUID()),
+  name: text("name").notNull(),
+  description: text("description").notNull().default(""),
+  createdAt: text("created_at").notNull().default(sql`(current_timestamp)`),
+});
+
 // ---------- Usuarios ----------
 // role: "admin" | "empleado"
 export const users = sqliteTable("users", {
@@ -16,6 +24,7 @@ export const users = sqliteTable("users", {
   role: text("role", { enum: ["admin", "empleado"] }).notNull().default("empleado"),
   area: text("area"), // ej. Producción, Mantenimiento, Logística
   puesto: text("puesto"),
+  groupId: text("group_id").references(() => groups.id, { onDelete: "set null" }),
   activo: integer("activo", { mode: "boolean" }).notNull().default(true),
   createdAt: text("created_at").notNull().default(sql`(current_timestamp)`),
 });
@@ -86,7 +95,12 @@ export const examAttempts = sqliteTable("exam_attempts", {
 });
 
 // ---------- Relaciones ----------
-export const usersRelations = relations(users, ({ many }) => ({
+export const groupsRelations = relations(groups, ({ many }) => ({
+  users: many(users),
+}));
+
+export const usersRelations = relations(users, ({ one, many }) => ({
+  group: one(groups, { fields: [users.groupId], references: [groups.id] }),
   enrollments: many(enrollments),
   examAttempts: many(examAttempts),
 }));

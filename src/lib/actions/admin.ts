@@ -1,7 +1,7 @@
 "use server";
 
 import { db } from "@/db";
-import { courses, modules, questions, options, enrollments, users } from "@/db/schema";
+import { courses, modules, questions, options, enrollments, users, groups } from "@/db/schema";
 import { auth } from "@/lib/auth";
 import { eq, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
@@ -146,6 +146,7 @@ export async function crearEmpleado(data: {
   password: string;
   area?: string;
   puesto?: string;
+  groupId?: string | null;
 }) {
   await requireAdmin();
   const bcrypt = await import("bcryptjs");
@@ -159,6 +160,7 @@ export async function crearEmpleado(data: {
       role: "empleado",
       area: data.area,
       puesto: data.puesto,
+      groupId: data.groupId || null,
     })
     .returning();
   revalidatePath("/admin/empleados");
@@ -169,4 +171,60 @@ export async function desactivarEmpleado(id: string, activo: boolean) {
   await requireAdmin();
   await db.update(users).set({ activo }).where(eq(users.id, id));
   revalidatePath("/admin/empleados");
+}
+
+export async function eliminarEmpleado(id: string) {
+  await requireAdmin();
+  // Borra primero lo que depende del empleado (por si la base de datos no
+  // tiene activadas las llaves foráneas en cascada), y al final al empleado.
+  await db.delete(enrollments).where(eq(enrollments.userId, id));
+  await db.delete(users).where(eq(users.id, id));
+  revalidatePath("/admin/empleados");
+}
+
+export async function actualizarGrupoDeEmpleado(userId: string, groupId: string | null) {
+  await requireAdmin();
+  await db.update(users).set({ groupId }).where(eq(users.id, userId));
+  revalidatePath("/admin/empleados");
+}
+
+// ---------- Grupos ----------
+
+export async function crearGrupo(data: { name: string; description?: string }) {
+  await requireAdmin();
+  const [grupo] = await db
+    .insert(groups)
+    .values({ name: data.name, description: data.description || "" })
+    .returning();
+  revalidatePath("/admin/empleados");
+  return grupo;
+}
+
+export async function eliminarGrupo(id: string) {
+  await requireAdmin();
+  // Los empleados del grupo no se borran, solo quedan sin grupo.
+  await db.update(users).set({ groupId: null }).where(eq(users.groupId, id));
+  await db.delete(groups).where(eq(groups.id, id));
+  revalidatePath("/admin/empleados");
+}
+
+export async function asignarCursoAGrupo(courseId: string, groupId: string) {
+  await requireAdmin();
+  const empleadosDelGrupo = await db
+    .select({ id: users.id })
+    .from(users)
+    .where(sql`${users.groupId} = ${groupId} AND ${users.role} = 'empleado'`);
+
+  for (const emp of empleadosDelGrupo) {
+    const ya = await db
+      .select({ id: enrollments.id })
+      .from(enrollments)
+      .where(sql`${enrollments.courseId} = ${courseId} AND ${enrollments.userId} = ${emp.id}`)
+      .limit(1);
+    if (ya.length === 0) {
+      await db.insert(enrollments).values({ courseId, userId: emp.id });
+    }
+  }
+  revalidatePath(`/admin/cursos/${courseId}`);
+  return empleadosDelGrupo.length;
 }

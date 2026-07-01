@@ -12,12 +12,44 @@ type Modulo = {
   order: number;
 };
 
+function toEmbedUrl(url: string): string {
+  try {
+    const u = new URL(url);
+
+    // youtube.com/watch?v=XXXX  ó  youtube.com/shorts/XXXX
+    if (u.hostname.includes("youtube.com")) {
+      const videoId = u.searchParams.get("v");
+      if (videoId) return `https://www.youtube.com/embed/${videoId}`;
+      const shortsMatch = u.pathname.match(/\/shorts\/([^/?]+)/);
+      if (shortsMatch) return `https://www.youtube.com/embed/${shortsMatch[1]}`;
+      // ya viene en formato /embed/
+      if (u.pathname.startsWith("/embed/")) return url;
+    }
+
+    // youtu.be/XXXX
+    if (u.hostname === "youtu.be") {
+      const videoId = u.pathname.replace("/", "");
+      if (videoId) return `https://www.youtube.com/embed/${videoId}`;
+    }
+
+    // vimeo.com/XXXX
+    if (u.hostname.includes("vimeo.com") && !u.hostname.includes("player.vimeo.com")) {
+      const videoId = u.pathname.split("/").filter(Boolean).pop();
+      if (videoId) return `https://player.vimeo.com/video/${videoId}`;
+    }
+
+    return url;
+  } catch {
+    return url;
+  }
+}
+
 function renderEmbed(m: Modulo) {
   if (m.type === "video") {
     return (
       <div className="aspect-video rounded-lg overflow-hidden bg-black">
         <iframe
-          src={m.content}
+          src={toEmbedUrl(m.content)}
           className="w-full h-full"
           allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
           allowFullScreen

@@ -26,9 +26,13 @@ export default async function CursoDetalleAdmin({
   if (!curso) notFound();
 
   const empleados = await db
-    .select({ id: users.id, name: users.name, area: users.area })
+    .select({ id: users.id, name: users.name, area: users.area, groupId: users.groupId })
     .from(users)
     .where(eq(users.role, "empleado"));
+
+  const grupos = await db.query.groups.findMany({
+    orderBy: (t, { asc }) => asc(t.name),
+  });
 
   return (
     <div className="space-y-8 pb-10">
@@ -105,6 +109,7 @@ export default async function CursoDetalleAdmin({
           courseId={curso.id}
           empleados={empleados}
           asignadosIds={curso.enrollments.map((e) => e.userId)}
+          grupos={grupos}
         />
       </section>
     </div>
