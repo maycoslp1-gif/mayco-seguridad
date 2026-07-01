@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { signOut } from "next-auth/react";
 
@@ -15,10 +16,19 @@ export default function AdminMobileNav() {
   const pathname = usePathname();
   return (
     <div className="md:hidden sticky top-0 z-20 bg-[var(--navy)] text-white">
-      <div className="flex items-center justify-between px-4 py-3">
-        <span className="font-display uppercase tracking-wide text-base">
-          Mayco · Admin
-        </span>
+      <div className="flex items-center justify-between px-4 py-2.5">
+        <div className="flex items-center gap-2">
+          <div className="bg-white rounded-md px-2 py-1">
+            <Image
+              src="/branding/logo-mayco.png"
+              alt="Mayco International"
+              width={220}
+              height={69}
+              className="h-4 w-auto"
+            />
+          </div>
+          <span className="text-xs text-white/60">Admin</span>
+        </div>
         <button
           onClick={() => signOut({ callbackUrl: "/login" })}
           className="text-xs text-white/70 underline underline-offset-2"

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { signOut } from "next-auth/react";
 
@@ -17,8 +18,16 @@ export default function AdminSidebar({ name }: { name: string }) {
   return (
     <aside className="hidden md:flex md:flex-col w-60 shrink-0 bg-[var(--navy)] text-white min-h-screen">
       <div className="px-5 py-6">
-        <div className="font-display uppercase tracking-wide text-lg">Mayco</div>
-        <div className="text-xs text-white/50">Panel de administración</div>
+        <div className="bg-white rounded-lg inline-block px-3 py-2">
+          <Image
+            src="/branding/logo-mayco.png"
+            alt="Mayco International"
+            width={220}
+            height={69}
+            className="h-7 w-auto"
+          />
+        </div>
+        <div className="text-xs text-white/50 mt-2">Panel de administración</div>
       </div>
       <nav className="flex-1 px-3 space-y-1">
         {items.map((item) => {

@@ -4,6 +4,8 @@ import { db } from "@/db";
 import { examAttempts } from "@/db/schema";
 import { eq } from "drizzle-orm";
 import { PDFDocument, rgb, StandardFonts } from "pdf-lib";
+import { readFile } from "fs/promises";
+import path from "path";
 
 export const runtime = "nodejs";
 
@@ -77,20 +79,53 @@ export async function GET(
     toggle = !toggle;
   }
 
-  page.drawText("MAYCO AUTOMOTIVE", {
-    x: 50,
-    y: height - 45,
-    size: 18,
-    font: fontBold,
-    color: rgb(1, 1, 1),
-  });
-  page.drawText("PLATAFORMA DE CAPACITACIÓN EN SEGURIDAD", {
-    x: 50,
-    y: height - 62,
-    size: 8,
-    font: fontRegular,
-    color: rgb(1, 1, 1),
-  });
+  // Logo en tarjeta blanca sobre la barra navy (el logo tiene tonos azules,
+  // necesita fondo blanco para tener contraste)
+  try {
+    const logoPath = path.join(process.cwd(), "public", "branding", "logo-mayco.png");
+    const logoBytes = await readFile(logoPath);
+    const logoImage = await pdfDoc.embedPng(logoBytes);
+    const logoW = 150;
+    const logoH = (logoImage.height / logoImage.width) * logoW;
+    const chipPad = 8;
+    const chipW = logoW + chipPad * 2;
+    const chipH = logoH + chipPad * 2;
+    const chipX = 50;
+    const chipY = height - 22 - chipH;
+
+    page.drawRectangle({
+      x: chipX,
+      y: chipY,
+      width: chipW,
+      height: chipH,
+      color: rgb(1, 1, 1),
+    });
+    page.drawImage(logoImage, {
+      x: chipX + chipPad,
+      y: chipY + chipPad,
+      width: logoW,
+      height: logoH,
+    });
+
+    page.drawText("PLATAFORMA DE CAPACITACIÓN EN SEGURIDAD", {
+      x: chipX + chipW + 14,
+      y: height - 42,
+      size: 9,
+      font: fontRegular,
+      color: rgb(1, 1, 1),
+    });
+  } catch (err) {
+    // Si el logo no se pudo cargar, seguimos con solo el texto (no debe
+    // romper la generación del certificado)
+    console.error("No se pudo cargar el logo para el certificado:", err);
+    page.drawText("MAYCO AUTOMOTIVE", {
+      x: 50,
+      y: height - 45,
+      size: 18,
+      font: fontBold,
+      color: rgb(1, 1, 1),
+    });
+  }
 
   // Borde decorativo
   page.drawRectangle({

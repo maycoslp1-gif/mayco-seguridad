@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { signOut } from "next-auth/react";
 
@@ -15,12 +16,19 @@ export default function AppNav({ name }: { name: string }) {
   return (
     <>
       <header className="sticky top-0 z-20 bg-[var(--navy)] text-white">
-        <div className="flex items-center justify-between px-4 py-3.5">
-          <div>
-            <div className="font-display uppercase tracking-wide text-base leading-none">
-              Mayco Automotive
+        <div className="flex items-center justify-between px-4 py-2.5">
+          <div className="flex items-center gap-2.5">
+            <div className="bg-white rounded-md px-2.5 py-1.5">
+              <Image
+                src="/branding/logo-mayco.png"
+                alt="Mayco International"
+                width={220}
+                height={69}
+                priority
+                className="h-5 w-auto"
+              />
             </div>
-            <div className="text-[11px] text-white/50 mt-0.5">{name}</div>
+            <div className="text-[11px] text-white/50">{name}</div>
           </div>
           <button
             onClick={() => signOut({ callbackUrl: "/login" })}

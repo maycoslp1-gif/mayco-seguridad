@@ -1,14 +1,22 @@
 import LoginForm from "@/components/LoginForm";
 import { Suspense } from "react";
+import Image from "next/image";
 
 export default function LoginPage() {
   return (
     <main className="min-h-screen flex flex-col">
-      <div className="bg-[var(--navy)] text-white px-6 py-10 flex flex-col items-center text-center">
-        <span className="font-display text-2xl tracking-wide uppercase">
-          Mayco Automotive
-        </span>
-        <span className="text-sm text-white/60 mt-1">
+      <div className="bg-[var(--navy)] px-6 py-10 flex flex-col items-center text-center">
+        <div className="bg-white rounded-xl px-6 py-4 shadow-sm">
+          <Image
+            src="/branding/logo-mayco.png"
+            alt="Mayco International"
+            width={220}
+            height={69}
+            priority
+            className="h-10 w-auto"
+          />
+        </div>
+        <span className="text-sm text-white/60 mt-3">
           Plataforma de Capacitación en Seguridad
         </span>
       </div>
