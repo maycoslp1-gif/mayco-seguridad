@@ -1,0 +1,52 @@
+INSTRUCCIONES PARA APLICAR ESTE PARCHE
+========================================
+
+Este parche agrega:
+- Los empleados ahora inician sesión con su NÚMERO DE NÓMINA (ya no
+  necesitan correo electrónico). El administrador sigue entrando con correo.
+- Botón "Carga masiva (Excel)" en Empleados: sube un archivo .xlsx con
+  varios empleados a la vez, con plantilla de ejemplo descargable.
+- Al crear un empleado individual, ahora se pide su número de nómina.
+
+PASO 1 — Copiar archivos
+-----------------------------------------------
+Copia TODO el contenido de esta carpeta (manteniendo las subcarpetas
+src/..., public/..., drizzle/...) dentro de la carpeta de tu proyecto,
+reemplazando los archivos que ya existan cuando Windows te lo pregunte.
+
+IMPORTANTE: este parche incluye "package.json" y "package-lock.json"
+actualizados (se agregó una librería para leer archivos Excel). Asegúrate
+de reemplazar esos 2 archivos también, no los saltes.
+
+PASO 2 — Subir los cambios con GitHub Desktop
+-----------------------------------------------
+1. Abre GitHub Desktop.
+2. Vas a ver varios archivos nuevos y modificados en la lista.
+3. Escribe un mensaje en "Summary", ej: "Login por nómina y carga masiva"
+4. Dale clic a "Commit to main"
+5. Dale clic a "Push origin"
+
+Vercel va a detectar el cambio solo y desplegar la nueva versión
+automáticamente (instalará la librería nueva sola). Espera 2-3 minutos
+esta vez (un poco más que antes, por la librería nueva).
+
+IMPORTANTE — Empleados que ya tenías creados antes de este parche
+-----------------------------------------------
+Los empleados que ya habías dado de alta ANTES de este parche (los que
+tienen correo, no número de nómina) van a seguir pudiendo entrar con su
+correo normalmente — no se rompe nada. Simplemente no van a tener número
+de nómina asignado hasta que tú los vuelvas a crear o los edites.
+
+Los empleados NUEVOS que crees de aquí en adelante (uno por uno o por
+carga masiva) van a usar número de nómina para entrar.
+
+CÓMO USAR LA CARGA MASIVA
+-----------------------------------------------
+1. Entra a Empleados → botón "Carga masiva (Excel)".
+2. Dale clic a "Descargar plantilla de ejemplo" para ver el formato.
+3. Llena tu propio Excel con las columnas: Nombre, Numero_Nomina,
+   Contraseña (obligatorias) y Area, Puesto, Grupo (opcionales).
+   - Si escribes un grupo que no existe todavía, se crea solo.
+4. Sube tu archivo — te va a mostrar cuántos empleados se crearon
+   correctamente y el detalle de cualquier fila con error (por ejemplo,
+   número de nómina repetido).

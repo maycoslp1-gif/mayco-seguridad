@@ -2,7 +2,7 @@ import NextAuth from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import { db } from "@/db";
 import { users } from "@/db/schema";
-import { eq } from "drizzle-orm";
+import { eq, or, and } from "drizzle-orm";
 import bcrypt from "bcryptjs";
 
 export const { handlers, signIn, signOut, auth } = NextAuth({
@@ -14,18 +14,26 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
     Credentials({
       name: "credentials",
       credentials: {
-        email: { label: "Correo", type: "email" },
+        // "identifier" puede ser el correo (administradores) o el número
+        // de nómina (empleados) — el mismo campo del formulario sirve para
+        // ambos casos.
+        identifier: { label: "Usuario", type: "text" },
         password: { label: "Contraseña", type: "password" },
       },
       authorize: async (credentials) => {
-        const email = credentials?.email as string | undefined;
+        const identifier = (credentials?.identifier as string | undefined)?.trim();
         const password = credentials?.password as string | undefined;
-        if (!email || !password) return null;
+        if (!identifier || !password) return null;
 
         const found = await db
           .select()
           .from(users)
-          .where(eq(users.email, email.toLowerCase().trim()))
+          .where(
+            or(
+              eq(users.email, identifier.toLowerCase()),
+              and(eq(users.employeeNumber, identifier))
+            )
+          )
           .limit(1);
 
         const user = found[0];
@@ -37,7 +45,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         return {
           id: user.id,
           name: user.name,
-          email: user.email,
+          email: user.email || undefined,
           role: user.role,
         };
       },

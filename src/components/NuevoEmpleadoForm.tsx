@@ -11,8 +11,9 @@ export default function NuevoEmpleadoForm({ grupos }: { grupos: Grupo[] }) {
   const [error, setError] = useState("");
   const [form, setForm] = useState({
     name: "",
-    email: "",
+    employeeNumber: "",
     password: "",
+    email: "",
     area: "",
     puesto: "",
     groupId: "",
@@ -24,10 +25,22 @@ export default function NuevoEmpleadoForm({ grupos }: { grupos: Grupo[] }) {
     startTransition(async () => {
       try {
         await crearEmpleado({ ...form, groupId: form.groupId || null });
-        setForm({ name: "", email: "", password: "", area: "", puesto: "", groupId: "" });
+        setForm({
+          name: "",
+          employeeNumber: "",
+          password: "",
+          email: "",
+          area: "",
+          puesto: "",
+          groupId: "",
+        });
         setOpen(false);
-      } catch {
-        setError("No se pudo crear el empleado. Verifica que el correo no esté repetido.");
+      } catch (err) {
+        setError(
+          err instanceof Error
+            ? err.message
+            : "No se pudo crear el empleado."
+        );
       }
     });
   };
@@ -57,22 +70,32 @@ export default function NuevoEmpleadoForm({ grupos }: { grupos: Grupo[] }) {
           onChange={(e) => setForm({ ...form, name: e.target.value })}
           className="w-full rounded-md border border-[var(--line)] px-3 py-2 text-sm"
         />
+        <div className="grid grid-cols-2 gap-2">
+          <input
+            required
+            placeholder="Número de nómina"
+            value={form.employeeNumber}
+            onChange={(e) => setForm({ ...form, employeeNumber: e.target.value })}
+            className="w-full rounded-md border border-[var(--line)] px-3 py-2 text-sm"
+          />
+          <input
+            required
+            type="text"
+            placeholder="Contraseña temporal"
+            value={form.password}
+            onChange={(e) => setForm({ ...form, password: e.target.value })}
+            className="w-full rounded-md border border-[var(--line)] px-3 py-2 text-sm"
+          />
+        </div>
+
         <input
-          required
           type="email"
-          placeholder="Correo electrónico"
+          placeholder="Correo (opcional)"
           value={form.email}
           onChange={(e) => setForm({ ...form, email: e.target.value })}
           className="w-full rounded-md border border-[var(--line)] px-3 py-2 text-sm"
         />
-        <input
-          required
-          type="text"
-          placeholder="Contraseña temporal"
-          value={form.password}
-          onChange={(e) => setForm({ ...form, password: e.target.value })}
-          className="w-full rounded-md border border-[var(--line)] px-3 py-2 text-sm"
-        />
+
         <div className="grid grid-cols-2 gap-2">
           <input
             placeholder="Área (opcional)"

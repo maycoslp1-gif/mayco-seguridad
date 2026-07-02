@@ -11,7 +11,7 @@ type Grupo = { id: string; name: string };
 type Empleado = {
   id: string;
   name: string;
-  email: string;
+  employeeNumber: string | null;
   area: string | null;
   puesto: string | null;
   activo: boolean;
@@ -37,11 +37,17 @@ export default function EmpleadoFila({
   };
 
   return (
-    <div className="grid grid-cols-2 md:grid-cols-[1.3fr_0.9fr_0.9fr_0.7fr_0.7fr_auto] gap-2 md:gap-3 px-4 py-3 border-b last:border-0 border-[var(--line)] items-center text-sm">
+    <div className="grid grid-cols-2 md:grid-cols-[1.1fr_0.7fr_0.8fr_0.8fr_0.6fr_0.7fr_auto] gap-2 md:gap-3 px-4 py-3 border-b last:border-0 border-[var(--line)] items-center text-sm">
       <div>
         <div className="font-medium">{empleado.name}</div>
-        <div className="text-xs text-[var(--muted)] md:hidden">{empleado.email}</div>
+        <div className="text-xs text-[var(--muted)] md:hidden">
+          Nómina: {empleado.employeeNumber || "—"}
+        </div>
       </div>
+
+      <span className="hidden md:inline text-[var(--muted)] font-mono text-xs">
+        {empleado.employeeNumber || "—"}
+      </span>
 
       <span className="hidden md:inline text-[var(--muted)]">{empleado.area || "—"}</span>
 

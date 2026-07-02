@@ -16,10 +16,13 @@ export const groups = sqliteTable("groups", {
 
 // ---------- Usuarios ----------
 // role: "admin" | "empleado"
+// El admin inicia sesión con correo. Los empleados inician sesión con su
+// número de nómina (no necesitan correo).
 export const users = sqliteTable("users", {
   id: text("id").primaryKey().$defaultFn(() => crypto.randomUUID()),
   name: text("name").notNull(),
-  email: text("email").notNull().unique(),
+  email: text("email").unique(),
+  employeeNumber: text("employee_number").unique(),
   passwordHash: text("password_hash").notNull(),
   role: text("role", { enum: ["admin", "empleado"] }).notNull().default("empleado"),
   area: text("area"), // ej. Producción, Mantenimiento, Logística

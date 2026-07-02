@@ -37,7 +37,7 @@ async function main() {
     .insert(users)
     .values({
       name: "Juan Pérez",
-      email: "empleado@mayco.com",
+      employeeNumber: "1001",
       passwordHash: empPass,
       role: "empleado",
       area: "Producción",
@@ -126,7 +126,7 @@ async function main() {
 
   console.log("Listo. Usuarios de prueba:");
   console.log("  Admin     -> admin@mayco.com / Admin123!");
-  console.log("  Empleado  -> empleado@mayco.com / Empleado123!");
+  console.log("  Empleado  -> Número de nómina: 1001 / Empleado123!");
 }
 
 export { main as seedDatabase };
